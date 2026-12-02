@@ -11,6 +11,7 @@ import {
     Container
 } from "@mui/material";
 import { Message } from "@/types/message";
+import WordBank from "@/components/wordBank";
 
 export default function Home() {
     const [messages, setMessages] = useState<Message[]>([]);
@@ -44,6 +45,16 @@ export default function Home() {
         }
     }
 
+    function addWord(word: string) {
+        setContent(prev => prev ? `${prev} ${word}` : word);
+    }
+
+    function removeLastWord() {
+        setContent(prev =>
+            prev.split(" ").slice(0, -1).join(" ")
+        );
+    }
+
     useEffect(() => {
         getMessages();
     }, []);
@@ -54,12 +65,18 @@ export default function Home() {
                 The Community Fridge
             </Typography>
 
+            <WordBank onWordClick={addWord} />
+
             <Box sx={{ display: "flex", gap: 2, mb: 4 }}>
                 <TextField
                     fullWidth
-                    label="Write a message"
+                    label="Your message"
                     value={content}
-                    onChange={e => setContent(e.target.value)}
+                    slotProps={{
+                        input: {
+                            readOnly: true
+                        }
+                    }}
                 />
 
                 <Button
@@ -68,6 +85,14 @@ export default function Home() {
                     disabled={!content.trim()}
                 >
                     Post
+                </Button>
+
+                <Button onClick={removeLastWord}>
+                    Undo
+                </Button>
+
+                <Button onClick={() => setContent("")}>
+                    Clear
                 </Button>
             </Box>
 
