@@ -6,33 +6,58 @@ import {
     TransformComponent
 } from "react-zoom-pan-pinch";
 import { Message } from "@/types/message";
+import { useState } from "react";
 
 interface FridgeProps {
     messages: Message[];
     isPlacing: boolean;
     onPlaceMessage: (x: number, y: number) => void;
+    content: string;
 }
 
 export default function Fridge({
     messages,
     isPlacing,
-    onPlaceMessage
+    onPlaceMessage,
+    content
 }: FridgeProps) {
+
+    const [previewPosition, setPreviewPosition] = useState<{
+        x: number;
+        y: number;
+    } | null>(null);
+
+    function getFridgeCoordinates(
+        event: React.MouseEvent<HTMLDivElement>
+    ) {
+        const rect = event.currentTarget.getBoundingClientRect();
+
+        const scaleX = rect.width / 5000;
+        const scaleY = rect.height / 5000;
+
+        return {
+            x: (event.clientX - rect.left) / scaleX,
+            y: (event.clientY - rect.top) / scaleY
+        };
+    }
 
     function handlePlacement(
         event: React.MouseEvent<HTMLDivElement>
     ) {
         if (!isPlacing) return;
 
-        const rect = event.currentTarget.getBoundingClientRect();
+        const { x, y } = getFridgeCoordinates(event);
 
-        const scaleX = rect.width / 5000;
-        const scaleY = rect.height / 5000;
-
-        const x = (event.clientX - rect.left) / scaleX;
-        const y = (event.clientY - rect.top) / scaleY;
-
+        setPreviewPosition(null);
         onPlaceMessage(x, y);
+    }
+
+    function handleMouseMove(
+        event: React.MouseEvent<HTMLDivElement>
+    ) {
+        if (!isPlacing) return;
+
+        setPreviewPosition(getFridgeCoordinates(event));
     }
 
     return (
@@ -47,9 +72,16 @@ export default function Fridge({
         >
             {({ zoomIn, zoomOut, resetTransform }) => (
                 <>
+                    {/* Zoom controls */}
                     <Box sx={{ display: "flex", gap: 1, mb: 1 }}>
-                        <Button onClick={() => zoomIn()}>+</Button>
-                        <Button onClick={() => zoomOut()}>-</Button>
+                        <Button onClick={() => zoomIn()}>
+                            +
+                        </Button>
+
+                        <Button onClick={() => zoomOut()}>
+                            -
+                        </Button>
+
                         <Button onClick={() => resetTransform()}>
                             Reset
                         </Button>
@@ -61,8 +93,11 @@ export default function Fridge({
                             height: "70vh"
                         }}
                     >
+                        {/* Main refrigerator canvas */}
                         <Box
                             onClick={handlePlacement}
+                            onMouseMove={handleMouseMove}
+                            onMouseLeave={() => setPreviewPosition(null)}
                             sx={{
                                 width: 5000,
                                 height: 5000,
@@ -75,6 +110,7 @@ export default function Fridge({
                                 userSelect: "none"
                             }}
                         >
+                            {/* Render existing messages */}
                             {messages.map(message => (
                                 <Box
                                     key={message.id}
@@ -107,6 +143,42 @@ export default function Fridge({
                                     )}
                                 </Box>
                             ))}
+
+                            {/* Render message placement preview */}
+                            {isPlacing && previewPosition && content.trim() && (
+                                <Box
+                                    sx={{
+                                        position: "absolute",
+                                        left: previewPosition.x,
+                                        top: previewPosition.y,
+                                        display: "flex",
+                                        gap: 0.5,
+                                        opacity: 0.6,
+                                        pointerEvents: "none",
+                                        zIndex: 100
+                                    }}
+                                >
+                                    {content.trim().split(/\s+/).map(
+                                        (word, index) => (
+                                            <Paper
+                                                key={index}
+                                                sx={{
+                                                    px: 1.5,
+                                                    py: 0.5,
+                                                    backgroundColor: "#fffdf5",
+                                                    color: "#222222",
+                                                    fontFamily: "serif",
+                                                    fontWeight: "bold",
+                                                    borderRadius: "2px",
+                                                    userSelect: "none"
+                                                }}
+                                            >
+                                                {word}
+                                            </Paper>
+                                        )
+                                    )}
+                                </Box>
+                            )}
                         </Box>
                     </TransformComponent>
                 </>
@@ -114,4 +186,3 @@ export default function Fridge({
         </TransformWrapper>
     );
 }
-
