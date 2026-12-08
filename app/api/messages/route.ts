@@ -32,7 +32,7 @@ export async function POST(request: Request) {
         );
     }
 
-    const content = body.content.trim();
+    const content: string = body.content.trim();
     const today = new Date().toISOString().split("T")[0];
 
     // Retrieve today's word bank
