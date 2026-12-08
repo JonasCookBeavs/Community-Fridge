@@ -59,6 +59,24 @@ export async function POST(request: Request) {
         word => allowedWords.has(word)
     );
 
+    const { x, y } = body;
+
+    if (
+        typeof x !== "number" ||
+        typeof y !== "number" ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y) ||
+        x < 0 ||
+        y < 0 ||
+        x >= 5000 ||
+        y >= 5000
+    ) {
+        return NextResponse.json(
+            { error: "Invalid message coordinates" },
+            { status: 400 }
+        );
+    }
+
     if (!isValid) {
         return NextResponse.json(
             { error: "Message contains invalid words" },
@@ -69,7 +87,11 @@ export async function POST(request: Request) {
     // Insert the validated message
     const { data, error } = await supabaseAdmin
         .from("messages")
-        .insert({ content: messageWords.join(" ") })
+        .insert({
+            content: messageWords.join(" "),
+            x: x,
+            y: y
+        })
         .select()
         .single();
 
@@ -81,6 +103,8 @@ export async function POST(request: Request) {
             { status: 500 }
         );
     }
+
+
 
     return NextResponse.json(data, { status: 201 });
 }

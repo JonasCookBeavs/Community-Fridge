@@ -12,10 +12,12 @@ import {
 } from "@mui/material";
 import { Message } from "@/types/message";
 import WordBank from "@/components/wordBank";
+import Fridge from "@/components/Fridge";
 
 export default function Home() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [content, setContent] = useState("");
+    const [isPlacing, setIsPlacing] = useState(false);
 
     async function getMessages() {
         const response = await fetch("/api/messages");
@@ -26,23 +28,35 @@ export default function Home() {
         }
     }
 
-    async function postMessage() {
-        if (!content.trim()) return;
+    async function postMessage(x: number, y: number) {
+        setIsPlacing(false);
 
         const response = await fetch("/api/messages", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ content })
+            body: JSON.stringify({
+                content,
+                x,
+                y
+            })
         });
 
-        if (response.ok) {
-            const newMessage = await response.json();
-
-            setMessages(prev => [...prev, newMessage]);
-            setContent("");
+        if (!response.ok) {
+            console.error("Failed to post message");
+            return;
         }
+
+        const newMessage: Message = await response.json();
+
+        setMessages(prev =>
+            prev.some(msg => msg.id === newMessage.id)
+                ? prev
+                : [...prev, newMessage]
+        );
+
+        setContent("");
     }
 
     function addWord(word: string) {
@@ -81,11 +95,17 @@ export default function Home() {
 
                 <Button
                     variant="contained"
-                    onClick={postMessage}
-                    disabled={!content.trim()}
+                    disabled={!content.trim() || isPlacing}
+                    onClick={() => setIsPlacing(true)}
                 >
-                    Post
+                    Place Message
                 </Button>
+
+                {isPlacing && (
+                    <Button onClick={() => setIsPlacing(false)}>
+                        Cancel
+                    </Button>
+                )}
 
                 <Button onClick={removeLastWord}>
                     Undo
@@ -95,28 +115,11 @@ export default function Home() {
                     Clear
                 </Button>
             </Box>
-
-            <Stack spacing={2}>
-                {messages.map(message => (
-                    <Paper
-                        key={message.id}
-                        elevation={2}
-                        sx={{ p: 2 }}
-                    >
-                        <Typography>
-                            {message.content}
-                        </Typography>
-
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                        >
-                            {new Date(message.created_at)
-                                .toLocaleString()}
-                        </Typography>
-                    </Paper>
-                ))}
-            </Stack>
+            <Fridge
+                messages={messages}
+                isPlacing={isPlacing}
+                onPlaceMessage={postMessage}
+            />
         </Container>
     );
 }
