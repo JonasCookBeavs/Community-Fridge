@@ -1,30 +1,30 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { Box, Paper, Typography } from "@mui/material";
+import { useEffect, useState } from "react"
+import { Box, Paper, Typography } from "@mui/material"
 
 interface WordBankProps {
-    onWordClick: (word: string) => void;
+    onWordClick: (word: string) => void
 }
 
 export default function WordBank({ onWordClick }: WordBankProps) {
-    const [words, setWords] = useState<string[]>([]);
-    const [content, setContent] = useState("");
+    const [words, setWords] = useState<string[]>([])
+    const [content, setContent] = useState("")
 
     async function getWords() {
-        const response = await fetch("/api/words");
+        const response = await fetch("/api/words")
 
         if (response.ok) {
-            const data = await response.json();
-            setWords(data);
+            const data = await response.json()
+            setWords(data)
         }
     }
 
     
 
     useEffect(() => {
-        getWords();
-    }, []);
+        getWords()
+    }, [])
 
     return (
         <Box sx={{ p: 2 }}>
@@ -72,5 +72,5 @@ export default function WordBank({ onWordClick }: WordBankProps) {
                 ))}
             </Box>
         </Box>
-    );
+    )
 }

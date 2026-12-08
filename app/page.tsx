@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
 import {
     Box,
     Button,
@@ -9,28 +9,28 @@ import {
     Paper,
     Stack,
     Container
-} from "@mui/material";
-import { Message } from "@/types/message";
-import { supabase } from "@/lib/supabase";
-import WordBank from "@/components/wordBank";
-import Fridge from "@/components/Fridge";
+} from "@mui/material"
+import { Message } from "@/types/message"
+import { supabase } from "@/lib/supabase"
+import WordBank from "@/components/wordBank"
+import Fridge from "@/components/Fridge"
 
 export default function Home() {
-    const [messages, setMessages] = useState<Message[]>([]);
-    const [content, setContent] = useState("");
-    const [isPlacing, setIsPlacing] = useState(false);
+    const [messages, setMessages] = useState<Message[]>([])
+    const [content, setContent] = useState("")
+    const [isPlacing, setIsPlacing] = useState(false)
 
     async function getMessages() {
-        const response = await fetch("/api/messages");
+        const response = await fetch("/api/messages")
 
         if (response.ok) {
-            const data = await response.json();
-            setMessages(data);
+            const data = await response.json()
+            setMessages(data)
         }
     }
 
     async function postMessage(x: number, y: number) {
-        setIsPlacing(false);
+        setIsPlacing(false)
 
         const response = await fetch("/api/messages", {
             method: "POST",
@@ -42,37 +42,37 @@ export default function Home() {
                 x,
                 y
             })
-        });
+        })
 
         if (!response.ok) {
-            console.error("Failed to post message");
-            return;
+            console.error("Failed to post message")
+            return
         }
 
-        const newMessage: Message = await response.json();
+        const newMessage: Message = await response.json()
 
         setMessages(prev =>
             prev.some(msg => msg.id === newMessage.id)
                 ? prev
                 : [...prev, newMessage]
-        );
+        )
 
-        setContent("");
+        setContent("")
     }
 
     function addWord(word: string) {
-        setContent(prev => prev ? `${prev} ${word}` : word);
+        setContent(prev => prev ? `${prev} ${word}` : word)
     }
 
     function removeLastWord() {
         setContent(prev =>
             prev.split(" ").slice(0, -1).join(" ")
-        );
+        )
     }
 
     useEffect(() => {
-        getMessages();
-    }, []);
+        getMessages()
+    }, [])
 
     useEffect(() => {
         const channel = supabase
@@ -85,13 +85,13 @@ export default function Home() {
                     table: "messages"
                 },
                 (payload) => {
-                    const newMessage = payload.new as Message;
+                    const newMessage = payload.new as Message
 
                     setMessages(prev =>
                         prev.some(msg => msg.id === newMessage.id)
                             ? prev
                             : [...prev, newMessage]
-                    );
+                    )
                 }
             )
             .on(
@@ -104,17 +104,17 @@ export default function Home() {
                 (payload) => {
                     setMessages(prev =>
                         prev.filter(msg => msg.id !== payload.old.id)
-                    );
+                    )
                 }
             )
             .subscribe((status) => {
-                console.log("Realtime status:", status);
-            });
+                console.log("Realtime status:", status)
+            })
 
         return () => {
-            supabase.removeChannel(channel);
-        };
-    }, []);
+            supabase.removeChannel(channel)
+        }
+    }, [])
 
     return (
         <Container maxWidth="md">
@@ -165,5 +165,5 @@ export default function Home() {
                 content={content}
             />
         </Container>
-    );
+    )
 }

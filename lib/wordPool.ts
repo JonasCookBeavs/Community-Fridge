@@ -27,4 +27,4 @@ export const wordPool = {
         "very", "not", "again",
         "maybe", "always", "today"
     ]
-};
+}

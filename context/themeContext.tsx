@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, ReactNode } from 'react'
 import { ThemeProvider, CssBaseline, createTheme } from '@mui/material'
-import { Open_Sans, ABeeZee } from 'next/font/google';
+import { Open_Sans, ABeeZee } from 'next/font/google'
 
 
 // create a type for your props
@@ -15,7 +15,7 @@ const openSans = Open_Sans({
     weight: ['300', '400', '500', '600', '700'],
     subsets: ['latin'],
     display: 'swap',
-});
+})
 
 const abeezee = ABeeZee({ weight: ['400'] })
 
@@ -46,7 +46,7 @@ export function ThemeContextProvider(props: { children: ReactNode }) {
                 contrastText: '#000',
             },
         }
-    });
+    })
 
     return (
         <ThemeContext.Provider value={{ darkMode, setDarkMode }}>

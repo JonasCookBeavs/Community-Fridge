@@ -1,18 +1,18 @@
-"use client";
+"use client"
 
-import { Box, Paper, Button } from "@mui/material";
+import { Box, Paper, Button } from "@mui/material"
 import {
     TransformWrapper,
     TransformComponent
-} from "react-zoom-pan-pinch";
-import { Message } from "@/types/message";
-import { useState } from "react";
+} from "react-zoom-pan-pinch"
+import { Message } from "@/types/message"
+import { useState } from "react"
 
 interface FridgeProps {
-    messages: Message[];
-    isPlacing: boolean;
-    onPlaceMessage: (x: number, y: number) => void;
-    content: string;
+    messages: Message[]
+    isPlacing: boolean
+    onPlaceMessage: (x: number, y: number) => void
+    content: string
 }
 
 export default function Fridge({
@@ -23,41 +23,41 @@ export default function Fridge({
 }: FridgeProps) {
 
     const [previewPosition, setPreviewPosition] = useState<{
-        x: number;
-        y: number;
-    } | null>(null);
+        x: number
+        y: number
+    } | null>(null)
 
     function getFridgeCoordinates(
         event: React.MouseEvent<HTMLDivElement>
     ) {
-        const rect = event.currentTarget.getBoundingClientRect();
+        const rect = event.currentTarget.getBoundingClientRect()
 
-        const scaleX = rect.width / 5000;
-        const scaleY = rect.height / 5000;
+        const scaleX = rect.width / 5000
+        const scaleY = rect.height / 5000
 
         return {
             x: (event.clientX - rect.left) / scaleX,
             y: (event.clientY - rect.top) / scaleY
-        };
+        }
     }
 
     function handlePlacement(
         event: React.MouseEvent<HTMLDivElement>
     ) {
-        if (!isPlacing) return;
+        if (!isPlacing) return
 
-        const { x, y } = getFridgeCoordinates(event);
+        const { x, y } = getFridgeCoordinates(event)
 
-        setPreviewPosition(null);
-        onPlaceMessage(x, y);
+        setPreviewPosition(null)
+        onPlaceMessage(x, y)
     }
 
     function handleMouseMove(
         event: React.MouseEvent<HTMLDivElement>
     ) {
-        if (!isPlacing) return;
+        if (!isPlacing) return
 
-        setPreviewPosition(getFridgeCoordinates(event));
+        setPreviewPosition(getFridgeCoordinates(event))
     }
 
     return (
@@ -184,5 +184,5 @@ export default function Fridge({
                 </>
             )}
         </TransformWrapper>
-    );
+    )
 }
